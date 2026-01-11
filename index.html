@@ -1,398 +1,1355 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="zh" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>御尔集团 - Yu EL Group</title>
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <title>Modern SaaS | Floating Nav</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-black: #000000;
-            --bg-card: #0a0a0a;
-            --border-color: #1a1a1a;
-            --accent-white: #ffffff;
-            --text-dim: #444444;
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
         }
 
-        * { box-sizing: border-box; }
-        body, html {
-            margin: 0; padding: 0;
-            font-family: 'Inter', 'Noto Sans SC', sans-serif;
-            background-color: var(--bg-black);
-            color: var(--accent-white);
-            height: 100vh;
+        [lang="zh"] {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+        /* Navigasi Melayang (Floating Navbar) */
+        .floating-nav {
+            position: fixed;
+            top: 20px; /* Jarak dari atas */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%; /* Lebar navbar tidak penuh */
+            max-width: 1200px;
+            z-index: 100;
+            background: rgba(15, 15, 15, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px; /* Sudut sangat bulat */
+            padding: 12px 24px;
+            transition: all 0.3s ease;
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at center, rgba(124, 58, 237, 0.12) 0%, transparent 70%);
+        }
+
+        .purple-glow {
+            filter: blur(100px);
+            background: #7C3AED;
+            opacity: 0.2;
+            position: absolute;
+            z-index: -1;
+        }
+
+        /* Navbar Glassmorphism */
+        .nav-container {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1100px;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Mobile Menu Animation */
+        #mobile-menu {
+            max-height: 0;
             overflow: hidden;
+            transition: max-height 0.5s ease-in-out, opacity 0.3s ease;
+            opacity: 0;
         }
-        /* Ubah warna centang verifikasi menjadi biru */
-#header-verify, .ri-checkbox-circle-fill {
-    color: #1d9bf0 !important; /* Warna biru Twitter/X yang ikonik */
+
+        #mobile-menu.active {
+            max-height: 500px; /* Adjust as needed */
+            opacity: 1;
+            padding-bottom: 20px;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #ffffff;
+        }
+
+        .glow-button {
+            background: #ffffff;
+            color: #000000;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .glow-button:hover {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        /* Animasi Kilauan (Shimmer) */
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
 }
 
-        .app-container { display: flex; height: 100vh; width: 100%; }
+/* Animasi Floating untuk Panel */
+@keyframes float {
+    0%, 100% { transform: translateY(0px) translateX(0px); }
+    50% { transform: translateY(-20px) translateX(10px); }
+}
 
-        /* SIDEBAR */
-        .sidebar {
-            width: 350px;
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            background: var(--bg-black);
-            transition: 0.3s;
-        }
+/* Spiral & Orbit Animation */
+@keyframes rotate-spiral {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
 
-        .sidebar-header {
-            padding: 25px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-color);
-        }
+.spiral-container {
+    perspective: 1000px;
+    filter: drop-shadow(0 0 50px rgba(124, 58, 237, 0.3));
+}
 
-        .logo-china {
-            font-size: 1rem;
-            font-weight: 800;
-            letter-spacing: 2px;
-            border-left: 3px solid white;
-            padding-left: 10px;
-        }
-
-        .channel-list { overflow-y: auto; flex: 1; }
-
-        .channel-item {
-            padding: 18px 20px;
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            border-bottom: 1px solid #050505;
-        }
-
-        .channel-item:hover { background: var(--bg-card); }
-        .channel-item.active { background: #0f0f0f; border-right: 2px solid white; }
-
-/* Welcome Screen Overlay */
-#welcome-screen {
+.floating-panel {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 16px;
     position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: var(--bg-black);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 20; /* Di atas segalanya */
-    text-align: center;
+    animation: float 6s ease-in-out infinite;
+    z-index: 20;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
 }
 
-.welcome-logo {
-    font-size: 5rem;
-    color: #1a1a1a; /* Warna abu gelap agar elegan */
-    margin-bottom: 20px;
+/* Efek Mesh Gradient di Background Kanan */
+.mesh-gradient {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    background: radial-gradient(circle at 70% 50%, rgba(124, 58, 237, 0.15) 0%, transparent 60%);
+    pointer-events: none;
 }
 
-.welcome-text h2 {
-    font-size: 1.5rem;
-    letter-spacing: 2px;
-    margin-bottom: 10px;
-    font-weight: 200;
+/* Animasi Bar Chart Berdenyut */
+@keyframes bar-grow {
+    0%, 100% { height: 40%; }
+    50% { height: 100%; }
 }
 
-.welcome-text p {
-    color: var(--text-dim);
-    font-size: 0.8rem;
-    letter-spacing: 1px;
+.chart-bar {
+    width: 6px;
+    border-radius: 4px;
+    background: linear-gradient(to top, #7C3AED, #A78BFA);
+    animation: bar-grow 2s ease-in-out infinite;
 }
 
-        /* MAIN CONTENT */
-        .main-content { flex: 1; display: flex; flex-direction: column; position: relative; }
+/* Mengatur delay animasi tiap batang agar tidak seragam */
+.bar-1 { animation-delay: 0.1s; height: 60%; }
+.bar-2 { animation-delay: 0.4s; height: 80%; }
+.bar-3 { animation-delay: 0.2s; height: 100%; }
+.bar-4 { animation-delay: 0.6s; height: 50%; }
+.bar-5 { animation-delay: 0.3s; height: 90%; }
+.bar-6 { animation-delay: 0.5s; height: 70%; }
 
-        .main-header {
-            padding: 15px 25px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex; align-items: center; justify-content: space-between;
-        }
+/* Pastikan Container Sisi Kanan muncul di Mobile */
+@media (max-width: 1023px) {
+    .hero-grid-container {
+        display: block !important; /* Ubah grid menjadi blok biasa */
+        position: relative;
+    }
 
-        .feed-area { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+    .spiral-container {
+        display: flex !important; /* Paksa muncul di mobile */
+        position: absolute !important; /* Buat melayang di belakang */
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+        height: 100%;
+        z-index: 1; /* Di bawah teks */
+        opacity: 0.6; /* Kurangi opacity agar teks tetap terbaca */
+        pointer-events: none; /* Agar tombol di depan tetap bisa diklik */
+    }
 
-        /* MESSAGE BOX */
-        .msg-card {
-            position: relative; background: var(--bg-card); padding: 20px;
-            border: 1px dashed rgba(255, 255, 255, 0.15);
-            animation: fadeInUp 0.3s ease;
-        }
+    .floating-panel {
+        transform: scale(0.7); /* Perkecil panel agar tidak menutupi layar */
+    }
 
-        .msg-card::before, .msg-card::after {
-            content: ""; position: absolute; width: 15px; height: 15px; border: 2px solid white;
-        }
-        .msg-card::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
-        .msg-card::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
-
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* FOOTER / INPUT AREA */
-        .footer-status {
-            padding: 25px;
-            border-top: 1px solid var(--border-color);
-            text-align: center;
-            font-size: 0.75rem;
-            letter-spacing: 2px;
-            color: var(--text-dim);
-            text-transform: uppercase;
-        }
-
-        .admin-input-area {
-            padding: 20px; border-top: 1px solid var(--border-color);
-            display: flex; gap: 10px; background: #050505;
-        }
-
-        .admin-input-area input {
-            flex: 1; background: #000; border: 1px dashed #333;
-            color: white; padding: 12px; outline: none;
-        }
-
-       /* CSS UNTUK FOTO PROFIL BULAT & BERSIH */
-.avatar { 
-    width: 45px; 
-    height: 45px; 
-    background: #111; 
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    font-weight: bold; 
-    border-radius: 50%; /* Membuat bulat sempurna */
-    overflow: hidden; /* Memastikan gambar tetap di dalam lingkaran */
-    border: none; /* Menghapus border */
-    flex-shrink: 0;
+    /* Posisi spesifik panel di mobile agar tidak berantakan */
+    .floating-panel.top-10 { top: 10% !important; right: 5% !important; }
+    .floating-panel.bottom-20 { bottom: 10% !important; left: 5% !important; }
+    
+    .hero-text-content {
+        position: relative;
+        z-index: 10; /* Pastikan teks di paling depan */
+        text-align: center; /* Opsional: buat teks rata tengah di mobile */
+    }
 }
 
-.avatar img {
+
+.btn-calibiri {
+    position: relative;
+    background: #7C3AED; /* Warna Ungu */
+    color: white;
+    padding: 16px 40px;
+    border-radius: 16px;
+    font-weight: 700;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    box-shadow: 0 0 0 0 rgba(124, 58, 237, 0);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-calibiri:hover {
+    background: #8B5CF6;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -5px rgba(124, 58, 237, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Layer Kilauan */
+.btn-calibiri::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Gambar akan memenuhi lingkaran dengan rapi */
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transform: translateX(-100%);
+    transition: none;
 }
-        .btn-l { background: none; border: 1px dashed #444; color: white; padding: 8px 15px; cursor: pointer; font-size: 0.8rem; position: relative; display: flex; align-items: center; gap: 5px; }
-        .btn-l::before { content: ""; position: absolute; top: -2px; left: -2px; width: 8px; height: 8px; border-top: 2px solid white; border-left: 2px solid white; }
 
-       /* Update pada bagian media query di akhir blok <style> */
-@media (max-width: 768px) {
-    .sidebar { position: absolute; width: 100%; height: 100%; z-index: 100; }
-    .sidebar.hidden { transform: translateX(-100%); }
-    
-    /* Tambahkan ini agar tombol kembali muncul di mobile saat sidebar tersembunyi */
-    .sidebar.hidden ~ .main-content #back-btn { 
-        display: block !important; 
+.btn-calibiri:hover::after {
+    animation: shimmer 1.5s infinite;
+}
+
+/* Container untuk memposisikan glow */
+.glass-button-wrapper {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+}
+
+/* Update pada Button White */
+.btn-white {
+    background: #ffffff;
+    color: #000000;
+    padding: 12px 32px; /* Diperkecil dari 16px 40px */
+    border-radius: 100px;
+    font-weight: 600;    /* Sedikit lebih tipis dari 700 agar lebih clean */
+    font-size: 14px;      /* Diperkecil dari 16px */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    cursor: pointer;
+}
+
+/* Update pada Efek Glow di belakangnya agar tetap pas */
+.glass-button-wrapper::before {
+    content: "";
+    position: absolute;
+    top: -6px;  /* Diperkecil dari -10px agar glow tidak terlalu meluber */
+    left: -6px;
+    right: -6px;
+    bottom: -6px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 100px;
+    z-index: -1;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-white:hover {
+    transform: scale(1.02);
+    background: #f8f8f8;
+}
+
+/* Container Utama disamakan dengan Navbar */
+.features-section {
+    position: relative;
+    padding: 100px 0;
+    max-width: 1100px; /* Sama dengan lebar Navbar */
+    margin: 0 auto;
+    width: 90%; /* Memberi jarak aman pada mobile */
+}
+
+/* Desain Garis L Putus-Putus Lebih Tebal */
+.dashed-l-container {
+    position: relative;
+    /* Garis Horizontal Atas */
+    border-top: 2px dashed rgba(255, 255, 255, 0.3); 
+    padding-top: 60px;
+    padding-left: 0; /* Default mobile */
+}
+
+/* Garis Vertikal Kiri */
+.dashed-l-container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 100%;
+    /* Menggunakan border-left 2px agar lebih tegas */
+    border-left: 2px dashed rgba(255, 255, 255, 0.3);
+}
+
+/* Responsivitas untuk Desktop */
+@media (min-width: 768px) {
+    .dashed-l-container {
+        padding-left: 60px; /* Memberi ruang di kiri garis pada desktop */
     }
+}
+
+/* Dekorasi Garis Putus-putus untuk Section Library */
+.library-decoration-wrapper {
+    position: relative;
+    border: 2px dashed rgba(255, 255, 255, 0.1);
+    border-radius: 40px;
+    padding: 60px 40px;
+    background: radial-gradient(circle at top left, rgba(124, 58, 237, 0.03) 0%, transparent 40%);
+}
+
+/* Aksen siku di pojok bingkai */
+.corner-accent {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #7C3AED;
+    z-index: 5;
+}
+.top-left { top: -2px; left: -2px; border-right: none; border-bottom: none; border-radius: 10px 0 0 0; }
+.bottom-right { bottom: -2px; right: -2px; border-left: none; border-top: none; border-radius: 0 0 10px 0; }
+
+/* Intensitas Glassmorphism pada Card */
+.library-card {
+    background: rgba(15, 15, 15, 0.4) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* Efek garis L saat tidak hover agar tidak polos */
+.library-card .l-border {
+    border-top: 2px solid rgba(124, 58, 237, 0.2);
+    border-left: 2px solid rgba(124, 58, 237, 0.2);
+}
+
+/* Library Card Modern dengan Tekstur */
+.library-card {
+    position: relative;
+    /* Efek Glassmorphism dengan Tekstur */
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    
+    padding: 28px;
+    border-radius: 0 20px 20px 20px;
+    /* Border halus sebelum hover */
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+/* Pola Titik-titik (Dot Pattern) agar tidak polos */
+.library-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 16px 16px;
+    opacity: 0.3; /* Terlihat samar sebelum hover */
+    mask-image: linear-gradient(to bottom right, black, transparent);
+    transition: opacity 0.4s ease;
+    z-index: 0;
+}
+
+/* Garis L (Garis Siku Ungu) */
+.library-card .l-border {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 20px; /* Muncul sedikit sebelum hover */
+    height: 20px;
+    border-top: 2px solid rgba(124, 58, 237, 0.3);
+    border-left: 2px solid rgba(124, 58, 237, 0.3);
+    transition: all 0.4s ease;
+    z-index: 2;
+}
+
+/* Hover State */
+.library-card:hover {
+    background: rgba(124, 58, 237, 0.08);
+    border-color: rgba(124, 58, 237, 0.4);
+    transform: translateY(-8px);
+}
+
+.library-card:hover::before {
+    opacity: 0.6; /* Pola titik lebih jelas saat hover */
+}
+
+.library-card:hover .l-border {
+    width: 60px;
+    height: 60px;
+    border-top: 2px solid #7C3AED;
+    border-left: 2px solid #7C3AED;
+    box-shadow: -2px -2px 10px rgba(124, 58, 237, 0.3);
+}
+
+/* Ikon Panah Modern */
+.arrow-icon {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    width: 32px;
+    height: 32px;
+    background: rgba(124, 58, 237, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translate(-10px, 10px);
+    transition: all 0.3s ease;
+    color: #a78bfa;
+}
+
+.library-card:hover .arrow-icon {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+.library-card h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.library-card p {
+    font-size: 0.85rem;
+    color: #9ca3af;
+}
+
+/* Sembunyikan library Inggris secara default di mobile */
+@media (max-width: 1023px) {
+    .library-column.hidden-mobile {
+        display: none;
+    }
+}
+
+/* Footer Styles */
+.footer-section {
+    position: relative;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    background: radial-gradient(circle at bottom center, rgba(124, 58, 237, 0.05) 0%, transparent 50%);
+}
+
+.footer-link {
+    color: #94a3b8;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-link:hover {
+    color: #ffffff;
+    transform: translateX(4px);
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 30px 0;
+}
+
+/* Garis L Kecil di Footer */
+.footer-card-l {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 30px;
+    border-top: 2px solid rgba(124, 58, 237, 0.3);
+    border-left: 2px solid rgba(124, 58, 237, 0.3);
+}
+
+/* Tombol Switch Modern */
+.lang-switch-btn {
+    display: none; /* Sembunyikan di desktop */
+}
+
+@media (max-width: 1023px) {
+    .lang-switch-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(124, 58, 237, 0.1);
+        border: 1px solid rgba(124, 58, 237, 0.3);
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #a78bfa;
+        transition: all 0.3s ease;
+    }
+    
+    .lang-switch-btn:active {
+        transform: scale(0.95);
+    }
+}
+
+/* Efek Fade In untuk konten */
+.fade-in-content {
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* AI Floating Button */
+.ai-fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 40px;
+    height: 40px;
+    background: #7C3AED;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.ai-fab:hover {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.6);
+}
+
+/* Pulse Animation */
+.ai-fab::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #7C3AED;
+    opacity: 0.5;
+    z-index: -1;
+    animation: ai-pulse 2s infinite;
+}
+
+@keyframes ai-pulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Chat Pop-up Window */
+.ai-popup {
+    position: fixed;
+    bottom: 100px;
+    right: 30px;
+    width: 350px;
+    height: 450px;
+    background: rgba(15, 15, 15, 0.9);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    display: none; /* Hidden by default */
+    flex-direction: column;
+    z-index: 999;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    overflow: hidden;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+}
+
+.ai-popup.active {
+    display: flex;
+    transform: translateY(0);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.ai-popup-header {
+    padding: 20px;
+    background: rgba(124, 58, 237, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Balon Chat: Lebar pas dengan teks */
+.chat-bubble {
+    width: fit-content; /* Kunci agar balon tidak selebar layar */
+    max-width: 85%;
+    padding: 10px 16px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    font-size: 12px;
+}
+
+.chat-bubble.user {
+    background: rgba(124, 58, 237, 0.3); /* Ungu transparan */
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    border-radius: 18px 18px 0 18px;
+    margin-left: auto; /* Memaksa balon ke kanan */
+    color: white;
+}
+
+.chat-bubble.ai {
+    background: rgba(255, 255, 255, 0.05); /* Putih tipis */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px 18px 18px 0;
+    margin-right: auto; /* Memaksa balon ke kiri */
+    color: #cbd5e1;
+}
+
+/* Custom Scrollbar untuk Jendela Chat */
+#chatBody::-webkit-scrollbar {
+    width: 5px; /* Membuat scrollbar lebih tipis */
+}
+
+#chatBody::-webkit-scrollbar-track {
+    background: transparent; /* Latar belakang track transparan */
+}
+
+#chatBody::-webkit-scrollbar-thumb {
+    background: rgba(124, 58, 237, 0.3); /* Warna ungu transparan sesuai tema Calibiri */
+    border-radius: 10px; /* Membuat ujungnya membulat */
+}
+
+#chatBody::-webkit-scrollbar-thumb:hover {
+    background: rgba(124, 58, 237, 0.6); /* Warna lebih terang saat di-hover */
+}
+
+/* Opsional: Custom Scrollbar untuk Seluruh Halaman (Body) */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #222;
+    border-radius: 4px;
+    border: 2px solid #050505; /* Memberi jarak agar terlihat melayang */
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #7C3AED; /* Berubah ungu saat di-scroll */
 }
     </style>
 </head>
 <body>
 
-<div class="app-container">
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <div class="logo-china">御尔集团</div>
-            <button class="btn-l" id="login-btn"><i class="ri-google-fill"></i></button>
-        </div>
-        <div class="channel-list" id="channel-list"></div>
-    </div>
+    
 
-    <div class="main-content">
-    <div id="welcome-screen">
-        <div class="welcome-logo">
-            <i class="ri-chat-private-line"></i>
-        </div>
-        <div class="welcome-text">
-            <h2>御尔集团</h2>
-            <p>Select a channel to start reading</p>
-        </div>
-    </div>
+<header class="nav-container" id="navbar">
+    <div class="px-6 py-3 flex justify-between items-center">
+        <a href="#" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-full overflow-hidden border border-white/20 group-hover:border-purple-500 transition-all">
+                <img src="https://github.com/Drevviann/database/blob/main/IMG_20260107_105538.jpg?raw=true" 
+                     alt="Yu Helen" class="w-full h-full object-cover">
+            </div>
+            <div class="flex flex-col leading-none">
+                <span class="text-white font-bold text-lg tracking-tight">你好,</span>
+                <span class="text-purple-400 text-[10px] font-medium tracking-[0.2em] uppercase">余海伦</span>
+            </div>
+        </a>
 
-    <div class="main-header">
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <i class="ri-arrow-left-line" id="back-btn" style="display: none; cursor: pointer; font-size: 1.2rem;" onclick="document.getElementById('sidebar').classList.remove('hidden')"></i>
-                <div class="avatar" id="header-avatar" style="border-color: white;">御</div>
-                <div>
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <span id="header-title" style="font-weight: 200; font-size: 1rem; letter-spacing: 1px;">御尔集团</span>
-                        <i id="header-verify" class="ri-checkbox-circle-fill" style="color: white;"></i>
-                    </div>
-                    <small id="header-desc" style="color: #444; font-size: 0.6rem;">Yu EL Group</small>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#" class="nav-link flex items-center gap-1.5">
+                    <i class="ri-flashlight-line"></i> 功能
+                </a>
+                <a href="#" class="nav-link flex items-center gap-1.5">
+                    <i class="ri-stack-line"></i> 展示
+                </a>
+                <a href="#about" class="nav-link flex items-center gap-1.5">
+                    <i class="ri-information-line"></i> 有关
+                </a>
+                <a href="#" class="nav-link flex items-center gap-1.5">
+                    <i class="ri-discuss-line"></i> 资源中心
+                </a>
+            </div>
+
+
+            <button class="md:hidden text-white text-2xl" id="menu-toggle">
+                <i class="ri-menu-4-fill" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden px-6">
+            <div class="flex flex-col gap-5 pt-4 border-t border-white/5">
+                <a href="#" class="nav-link flex items-center gap-3 text-lg">
+                    <i class="ri-flashlight-line"></i> 功能
+                </a>
+                <a href="#" class="nav-link flex items-center gap-3 text-lg">
+                    <i class="ri-stack-line"></i> 展示
+                </a>
+                <a href="#about" class="nav-link flex items-center gap-3 text-lg">
+                    <i class="ri-information-line"></i> 有关
+                </a>
+                <a href="#" class="nav-link flex items-center gap-3 text-lg">
+                    <i class="ri-discuss-line"></i> 资源中心
+                </a>
+                <hr class="border-white/10">
+            </div>
+        </div>
+    </header>
+
+<section class="relative pt-32 pb-32 px-6 hero-gradient min-h-screen flex items-center overflow-hidden">
+    <div class="mesh-gradient"></div>
+    
+    <div class="max-w-[1100px] mx-auto w-full grid grid-cols-1 lg:grid-cols-2 items-center gap-12">
+        
+        <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 text-xs font-medium text-purple-400 mb-8 uppercase tracking-widest">
+                欢迎姐姐来到我创建的网站！
+            </div>
+            
+            <h1 class="text-6xl md:text-7xl font-extrabold tracking-tighter mb-8 bg-gradient-to-b from-white via-white to-gray-500 bg-clip-text text-transparent leading-[1.1]">
+                裕丰集团
+            </h1>
+            
+            <p class="text-gray-400 text-lg max-w-xl mb-12 leading-relaxed">
+                欢迎姐姐来到我创建的网站！我会继续优化网站，让姐姐在学习时感到舒适和愉快。如果有什么建议或意见，姐姐随时可以告诉我，我会认真改进的！
+            </p>
+
+            <div class="flex flex-wrap gap-4">
+                <div class="glass-button-wrapper">
+                    <button class="btn-white flex items-center gap-2">
+                        开始学习语言
+                        <i class="ri-arrow-right-line"></i>
+                    </button>
                 </div>
+                <button class="px-8 py-3 rounded-full border border-white/10 hover:bg-white/5 transition-all text-sm font-semibold">
+                    关于我们
+                </button>
             </div>
         </div>
 
-        <div class="feed-area" id="feed-area"></div>
+        <div class="relative hidden lg:flex justify-center items-center h-[600px] spiral-container">
+            <svg class="absolute w-[500px] h-[500px] opacity-20 animate-[rotate-spiral_20s_linear_infinite]" viewBox="0 0 200 200">
+                <path fill="none" stroke="#7C3AED" stroke-width="0.5" d="M100,100 m-75,0 a75,75 0 1,0 150,0 a75,75 0 1,0 -150,0 M100,100 m-60,0 a60,60 0 1,0 120,0 a60,60 0 1,0 -120,0 M100,100 m-45,0 a45,45 0 1,0 90,0 a45,45 0 1,0 -90,0" />
+            </svg>
 
-        <div id="bottom-container">
-            <div class="footer-status">Done reading our channels? check more!</div>
+            <div class="floating-panel top-10 right-0 w-48" style="animation-delay: 0s;">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 rounded bg-purple-500/20 flex items-center justify-center">
+                        <i class="ri-brain-line text-purple-400"></i>
+                    </div>
+                    <span class="text-xs font-bold text-gray-300">AI翻译性能</span>
+                </div>
+                <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                    <div class="h-full bg-purple-500 w-[85%]"></div>
+                </div>
+                <div class="mt-2 text-[10px] text-gray-500 flex justify-between">
+                    <span>高效性</span>
+                    <span>85%</span>
+                </div>
+            </div>
+
+            <div class="floating-panel bottom-20 left-10 w-56" style="animation-delay: -2s;">
+                <div class="text-xs text-gray-400 mb-1">一体化接入</div>
+                <div class="text-2xl font-bold text-white mb-2">1,284</div>
+                <div class="flex -space-x-2">
+                    <div class="w-6 h-6 rounded-full border-2 border-[#050505] bg-blue-500"></div>
+                    <div class="w-6 h-6 rounded-full border-2 border-[#050505] bg-purple-500"></div>
+                    <div class="w-6 h-6 rounded-full border-2 border-[#050505] bg-pink-500"></div>
+                    <div class="flex items-center justify-center w-6 h-6 rounded-full border-2 border-[#050505] bg-gray-800 text-[8px]">+12</div>
+                </div>
+            </div>
+
+           <div class="floating-panel top-1/2 -translate-y-1/2 -right-10 w-48" style="animation-delay: -4s;">
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <div class="text-[10px] uppercase tracking-widest text-purple-400 font-bold">系统承载量</div>
+            <div class="text-xs text-gray-500">服务状态</div>
+        </div>
+        <div class="text-xs font-mono text-purple-400">99.9%</div>
+    </div>
+    
+    <div class="flex items-end gap-1.5 h-16 px-1 border-b border-white/5 pb-1">
+        <div class="chart-bar bar-1"></div>
+        <div class="chart-bar bar-2"></div>
+        <div class="chart-bar bar-3"></div>
+        <div class="chart-bar bar-4"></div>
+        <div class="chart-bar bar-5"></div>
+        <div class="chart-bar bar-6"></div>
+        <div class="chart-bar bar-2"></div> <div class="chart-bar bar-4"></div>
+    </div>
+    
+    <div class="mt-3 flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+        <span class="text-[9px] text-gray-400 uppercase tracking-tighter">全球节点正常运行</span>
+    </div>
+</div>
+        </div>
+
+    </div>
+</section>
+
+<section id="about" class="features-section">
+    <div class="dashed-l-container">
+        <div class="mb-16 md:ml-0 ml-6">
+            <div class="inline-block px-3 py-1 rounded-md bg-purple-500/10 text-purple-400 text-xs font-bold uppercase tracking-widest mb-4">
+               欢迎来到网站介绍部分！
+            </div>
+            <h2 class="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
+               你好，姐姐！ <br><span class="text-gray-500">关于本网站的栏目</span>
+            </h2>
+            <p class="text-gray-400 max-w-lg leading-relaxed">
+                本网站专为渴望学习印尼语和英语的姐姐打造。我将全程陪伴姐姐的学习之旅，希望您在这里学得开心、收获满满！<br>
+                网站主要功能如下：
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:ml-0 ml-6">
+            <div class="feature-card group">
+                <div class="icon-box transition-transform">
+                    <i class="ri-book-open-line text-2xl"></i>
+                </div>
+                <h3 class="text-white text-lg font-bold mb-3">语言课程学习</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    我也同时添加了两种语言的学习内容，这样姐姐以后能更快理解啦～而且每提升一个等级，问题也会逐渐增加哦，相信姐姐一定能全部答对的！
+                </p>
+            </div>
+
+            <div class="feature-card group">
+                <div class="icon-box transition-transform">
+                    <i class="ri-openai-fill text-2xl"></i>
+                </div>
+                <h3 class="text-white text-lg font-bold mb-3">AI学习伙伴</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    姐姐放心～答题时如果遇到不确定的地方，可以随时点击屏幕右下角的 AI辅助按钮 
+                    我会悄悄给提示，但不会直接说答案哦！这样姐姐既能得到帮助，又能真正掌握知识～
+                    加油呀，姐姐一定可以的！ 
+                </p>
+            </div>
+
+            <div class="feature-card group">
+                <div class="icon-box transition-transform">
+                   <i class="ri-edit-2-fill text-2xl"></i>
+                </div>
+                <h3 class="text-white text-lg font-bold mb-3">学习进度存档</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    所有学习进度都会自动保存在数据库里，姐姐不用重复已经完成的学习阶段啦～不过如果想巩固知识，随时可以重新学习任意章节哦，这样理解会更扎实呢！
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-24 px-6 relative">
+    <div class="max-w-[1100px] mx-auto">
+        
+        <div class="library-decoration-wrapper">
+            <div class="corner-accent top-left"></div>
+            <div class="corner-accent bottom-right"></div>
+
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 relative z-10">
+                <div>
+                    <div class="inline-block px-3 py-1 rounded-md bg-purple-500/10 text-purple-400 text-xs font-bold uppercase tracking-widest mb-4">
+                        知识聚合平台
+                    </div>
+                    <h2 class="text-4xl font-bold mb-4">学习资源中心</h2>
+                    <p class="text-gray-400">请根据姐姐的语言水平选择学习模块～如果想更换学习的语言，只需点击当前学习语言标题旁的切换按钮即可更改学习模块哦！</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 relative z-10">
+                
+                <div id="indoLibrary" class="library-column fade-in-content">
+                    <div class="flex items-center justify-between mb-10">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇮🇩</span>
+                            <h3 class="text-2xl font-bold tracking-tight">印尼语学习资料库</h3>
+                        </div>
+                        <button class="lang-switch-btn btn-toggle-logic">
+                            <i class="ri-translate-2"></i>
+                            <span class="lang-text-node">EN</span>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 01</span>
+                                <h4>基础语法与拼写</h4>
+                                <p>学习大写字母、标点符号及基础句子结构的用法</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 02</span>
+                                <h4>词汇与措辞</h4>
+                                <p>扩展词汇量，并学习在不同语境下准确选用词汇</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 03</span>
+                                <h4>段落与说明文写作</h4>
+                                <p>将核心观点组织成连贯且信息丰富的段落</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 04</span>
+                                <h4>文学作品分析</h4>
+                                <p>理解印度尼西亚诗歌、散文及古典文学作品中的深层含义</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 05</span>
+                                <h4>修辞与学术写作</h4>
+                                <p>学习逻辑论证技巧及标准学术论文的写作方法</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="engLibrary" class="library-column hidden-mobile fade-in-content">
+                    <div class="flex items-center justify-between mb-10">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🇬🇧</span>
+                            <h3 class="text-2xl font-bold tracking-tight">英语学习资料库</h3>
+                        </div>
+                        <button class="lang-switch-btn btn-toggle-logic">
+                            <i class="ri-translate-2"></i>
+                            <span class="lang-text-node">ID</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 01</span>
+                                <h4>基础语法与拼写</h4>
+                                <p>学习大写字母、标点符号及基础句子结构的用法</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 02</span>
+                                <h4>词汇与措辞</h4>
+                                <p>扩展词汇量，并学习在不同语境下准确选用词汇</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 03</span>
+                                <h4>Paragraph Construction</h4>
+                                <p>Developing main ideas into coherent, cohesive, and logical Indonesian paragraphs.</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 04</span>
+                                <h4>Literary Analysis</h4>
+                                <p>Analyzing implicit meanings and cultural values in Indonesian prose and poetry.</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                        <div class="library-card group">
+                            <div class="l-border"></div>
+                            <div class="relative z-10">
+                                <span class="level-badge">LEVEL 05</span>
+                                <h4>Academic & Rhetoric</h4>
+                                <p>Advanced techniques for persuasive speaking and formal scientific writing.</p>
+                            </div>
+                            <div class="arrow-icon"><i class="ri-arrow-right-up-line text-xl"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="footer-section pt-24 px-6 overflow-hidden">
+    <div class="max-w-[1100px] mx-auto relative z-10">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="col-span-1 md:col-span-2 space-y-6">
+                <div class="flex items-center gap-3 group">
+                    <div class="w-12 h-12 rounded-full overflow-hidden border border-white/20 group-hover:border-purple-500 transition-all">
+                        <img src="https://github.com/Drevviann/database/blob/main/IMG_20260107_105538.jpg?raw=true" 
+                             alt="Yu Helen" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="text-white font-bold text-xl tracking-tight">Yu Helen</span>
+                        <span class="text-purple-400 text-[10px] font-medium tracking-[0.2em] uppercase">余海伦</span>
+                    </div>
+                </div>
+                
+                <p class="text-gray-400 max-w-xs leading-relaxed">
+                    本网站专为渴望学习印尼语和英语的姐姐打造。我将全程陪伴姐姐的学习之旅，希望您在这里学得开心、收获满满！
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center border border-white/10 hover:bg-purple-500/20 hover:border-purple-500/50 transition-all">
+                        <i class="ri-twitter-x-fill text-gray-300"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center border border-white/10 hover:bg-purple-500/20 hover:border-purple-500/50 transition-all">
+                        <i class="ri-github-fill text-gray-300"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center border border-white/10 hover:bg-purple-500/20 hover:border-purple-500/50 transition-all">
+                        <i class="ri-linkedin-fill text-gray-300"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-6 text-sm uppercase tracking-widest">Product</h4>
+                <ul class="space-y-4">
+                    <li><a href="#" class="footer-link">AI Engine</a></li>
+                    <li><a href="#" class="footer-link">Integrations</a></li>
+                    <li><a href="#" class="footer-link">Enterprise</a></li>
+                    <li><a href="#" class="footer-link">Pricing</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-6 text-sm uppercase tracking-widest">Resources</h4>
+                <ul class="space-y-4">
+                    <li><a href="#" class="footer-link">Documentation</a></li>
+                    <li><a href="#" class="footer-link">Help Center</a></li>
+                    <li><a href="#" class="footer-link">Community</a></li>
+                    <li><a href="#" class="footer-link">Changelog</a></li>
+                </ul>
+            </div>
+
+        
+        </div>
+
+        <div class="footer-bottom flex flex-col md:flex-row justify-between items-center gap-6">
+            <p class="text-gray-500 text-xs">
+                © 2026 YourGroup AI. All rights reserved.
+            </p>
+            <div class="flex gap-8">
+                <a href="#" class="text-gray-500 text-xs hover:text-white transition-colors">Privacy Policy</a>
+                <a href="#" class="text-gray-500 text-xs hover:text-white transition-colors">Terms of Service</a>
+                <a href="#" class="text-gray-500 text-xs hover:text-white transition-colors">Cookie Settings</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<div class="ai-fab" id="aiBtn">
+    <i class="ri-openai-fill text-2xl text-white"></i>
+</div>
+
+<div class="ai-popup" id="aiPopup">
+    <div class="ai-popup-header">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center">
+                <i class="ri-ai-generate text-white text-sm"></i>
+            </div>
+            <div>
+                <h4 class="text-white text-sm font-bold">Fian</h4>
+                <div class="flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                    <span class="text-[10px] text-gray-400">Online</span>
+                </div>
+            </div>
+        </div>
+        <button id="closeAi" class="text-gray-400 hover:text-white transition-colors">
+            <i class="ri-close-line text-xl"></i>
+        </button>
+    </div>
+
+    <div class="flex-1 p-4 overflow-y-auto space-y-4">
+        <div class="bg-white/5 p-3 rounded-2xl rounded-tl-none text-xs text-gray-300 max-w-[80%]">
+           你好！我是姐姐的专属助手。今天想学习印尼语还是英语呢？我会一直陪伴着你哦！
+        </div>
+    </div>
+
+    <div class="p-4 border-top border-white/5">
+        <div class="relative">
+            <input type="text" placeholder="问点什么..." 
+                   class="w-full bg-white/5 border border-white/10 rounded-xl py-2 px-4 text-sm focus:outline-none focus:border-purple-500 transition-all text-white">
+            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500">
+                <i class="ri-send-plane-fill"></i>
+            </button>
         </div>
     </div>
 </div>
 
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, setDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    <script>
+        // Inisialisasi Lucide icons
+        lucide.createIcons();
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyDod810fzGxn_bO2_CCYt-ej4l5ut745_s",
-        authDomain: "salurankuid.firebaseapp.com",
-        projectId: "salurankuid",
-        storageBucket: "salurankuid.firebasestorage.app",
-        messagingSenderId: "976681436140",
-        appId: "1:976681436140:web:56df26981234e65ec2b6c9"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-
-    const ADMIN_EMAIL = "drevviann@gmail.com";
-    const MAIN_ID = "main_yuel_group";
-    let currentUser = null;
-    let currentChannelId = null;
-
-    // --- AUTH & ADMIN CHECK ---
-    document.getElementById('login-btn').onclick = () => signInWithPopup(auth, provider);
-    
-    onAuthStateChanged(auth, (user) => {
-        currentUser = user;
-        const bottomContainer = document.getElementById('bottom-container');
-        
-        if (user && user.email === ADMIN_EMAIL) {
-            // Tampilkan Input hanya untuk Developer
-            bottomContainer.innerHTML = `
-                <div class="admin-input-area">
-                    <input type="text" id="admin-input" placeholder="Broadcast as Developer...">
-                    <button class="btn-l" id="send-btn">SEND</button>
-                </div>
-            `;
-            document.getElementById('send-btn').onclick = send;
-            document.getElementById('admin-input').onkeypress = (e) => { if(e.key === 'Enter') send(); };
-        } else {
-            // Tampilkan Teks Selesai Membaca untuk User Biasa
-            bottomContainer.innerHTML = `<div class="footer-status">Done reading our channels? check more!</div>`;
-        }
-    });
-
-    // --- INITIALIZE ---
-    async function init() {
-        await setDoc(doc(db, "channels", MAIN_ID), {
-            name: "御尔集团", isOfficial: true, createdAt: serverTimestamp()
-        }, { merge: true });
-    }
-
-    // --- CHANNELS LIST ---
-    // --- UPDATE LIST SALURAN DENGAN IMAGE ---
-onSnapshot(query(collection(db, "channels"), orderBy("createdAt", "desc")), (snap) => {
-    const list = document.getElementById('channel-list');
-    list.innerHTML = '';
-    snap.forEach(docSnap => {
-        const data = docSnap.data();
-        // Cek jika ada link foto, jika tidak gunakan inisial
-        const profileImg = data.isOfficial ? 'https://i.pinimg.com/1200x/ea/89/87/ea8987b2479f5730f5bc4b783b728496.jpg' : 'https://ui-avatars.com/api/?name=' + data.name + '&background=111&color=fff';
-
-        const div = document.createElement('div');
-        div.className = `channel-item ${currentChannelId === docSnap.id ? 'active' : ''}`;
-        div.innerHTML = `
-            <div class="avatar" style="margin-right:15px;">
-                <img src="${profileImg}" alt="profile">
-            </div>
-            <div style="flex:1">
-                <div style="display:flex; align-items:center; gap:5px; font-weight:200">
-                    ${data.name} ${data.isOfficial ? '<i class="ri-checkbox-circle-fill"></i>' : ''}
-                </div>
-                <small style="color:#333; font-size:0.6rem">Yu EL Group</small>
-            </div>
-        `;
-        div.onclick = () => loadChat(docSnap.id, data.name, data.isOfficial, profileImg);
-        list.appendChild(div);
-    });
-});
-
-
-    let unsubChat = null;
-  // --- LOAD CHAT UPDATED ---
-// --- LOAD CHAT UPDATED ---
-function loadChat(id, name, official, imgUrl) {
-    const feed = document.getElementById('feed-area');
-    document.getElementById('welcome-screen').style.display = 'none';
-
-    if(unsubChat) unsubChat();
-    currentChannelId = id;
-
-    document.getElementById('header-title').innerText = name;
-    document.getElementById('header-avatar').innerHTML = `<img src="${imgUrl}" alt="profile">`;
-    document.getElementById('header-verify').style.display = official ? 'inline-block' : 'none';
-
-    if(window.innerWidth <= 768) {
-        document.getElementById('sidebar').classList.add('hidden');
-        document.getElementById('back-btn').style.display = 'block';
-    }
-
-    // Fungsi internal untuk merender pesan bot
-    const renderBotMessage = () => {
-        const botCard = document.createElement('div');
-        botCard.className = 'msg-card';
-        botCard.style.borderStyle = 'solid'; 
-        botCard.innerHTML = `
-            <div style="font-size:0.65rem; font-weight:800; margin-bottom:8px; letter-spacing:1px; color: #1d9bf0;">
-                SYSTEM BOT <i class="ri-robot-line"></i>
-            </div>
-            <p style="margin:0; font-size:0.85rem; line-height:1.6; color:#fff">
-                Selamat datang di <b>御尔集团 (Yu EL Group)</b>. 
-                Saluran ini adalah pusat informasi resmi dan eksklusif. 
-                Gunakan informasi di sini dengan bijak.
-            </p>
-        `;
-        feed.appendChild(botCard);
-    };
-
-    unsubChat = onSnapshot(query(collection(db, `channels/${id}/messages`), orderBy("timestamp", "asc")), (snap) => {
-        feed.innerHTML = '';
-
-        // Tampilkan pesan bot jika ini saluran utama (MAIN_ID)
-        // Pastikan id yang dibandingkan sesuai dengan konstanta MAIN_ID
-        if (id === MAIN_ID) {
-            renderBotMessage();
-        }
-
-        if (snap.empty && id !== MAIN_ID) {
-            feed.innerHTML = `<div style="text-align:center; color:#444; margin-top:20px; font-size:0.8rem;">Belum ada pesan di saluran ini.</div>`;
-        }
-
-        snap.forEach(d => {
-            const m = d.data();
-            const isAdmin = m.email === ADMIN_EMAIL;
-            const card = document.createElement('div');
-            card.className = 'msg-card';
-            card.innerHTML = `
-                <div style="font-size:0.65rem; font-weight:800; margin-bottom:8px; letter-spacing:1px">
-                    ${(m.sender || "UNKNOWN").toUpperCase()} ${isAdmin ? '<i class="ri-checkbox-circle-fill"></i>' : ''}
-                </div>
-                <p style="margin:0; font-size:0.85rem; line-height:1.6; color:#eee">${m.text}</p>
-            `;
-            feed.appendChild(card);
+        // Efek tambahan: Navbar sedikit mengecil saat scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('.floating-nav');
+            if (window.scrollY > 50) {
+                nav.style.width = '85%';
+                nav.style.top = '10px';
+                nav.style.padding = '10px 20px';
+            } else {
+                nav.style.width = '90%';
+                nav.style.top = '20px';
+                nav.style.padding = '12px 24px';
+            }
         });
-        feed.scrollTop = feed.scrollHeight;
+
+// Ambil semua elemen yang diperlukan
+const btnSwitches = document.querySelectorAll('.btn-toggle-logic');
+const indoLib = document.getElementById('indoLibrary');
+const engLib = document.getElementById('engLibrary');
+
+function appendMessage(role, text) {
+    const msgDiv = document.createElement('div');
+    
+    // Menggunakan class chat-bubble dan menentukan role
+    if (role === 'user') {
+        msgDiv.className = "chat-bubble user";
+    } else {
+        msgDiv.className = "chat-bubble ai";
+    }
+    
+    msgDiv.innerText = text;
+    chatBody.appendChild(msgDiv);
+    
+    // Auto scroll ke bawah
+    chatBody.scrollTo({
+        top: chatBody.scrollHeight,
+        behavior: 'smooth'
     });
 }
-    
 
-    // --- SEND ---
-    async function send() {
-        const input = document.getElementById('admin-input');
-        if(!input.value.trim() || !currentChannelId) return;
-        await addDoc(collection(db, `channels/${currentChannelId}/messages`), {
-            text: input.value,
-            sender: "Developer",
-            email: currentUser.email,
-            timestamp: serverTimestamp()
-        });
-        input.value = '';
+let currentLang = 'id';
+
+// Pasang fungsi klik ke semua tombol switch
+btnSwitches.forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (currentLang === 'id') {
+            // Pindah ke Inggris
+            indoLib.classList.add('hidden-mobile');
+            engLib.classList.remove('hidden-mobile');
+            currentLang = 'en';
+        } else {
+            // Pindah ke Indonesia
+            engLib.classList.add('hidden-mobile');
+            indoLib.classList.remove('hidden-mobile');
+            currentLang = 'id';
+        }
+        
+        // Trigger animasi ulang agar mulus
+        const activeLib = currentLang === 'id' ? indoLib : engLib;
+        activeLib.style.animation = 'none';
+        activeLib.offsetHeight; // trigger reflow
+        activeLib.style.animation = null;
+    });
+});
+    </script>
+
+        <script>
+// Ambil elemen
+const aiBtn = document.getElementById('aiBtn');
+const aiPopup = document.getElementById('aiPopup');
+const closeAi = document.getElementById('closeAi');
+
+// Fungsi Buka/Tutup
+if (aiBtn && aiPopup) {
+    aiBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Mencegah event 'click' merambat
+        aiPopup.classList.toggle('active');
+        console.log("Pop-up toggled!"); // Cek di console (F12) jika tetap tidak bisa
+    });
+}
+
+if (closeAi) {
+    closeAi.addEventListener('click', () => {
+        aiPopup.classList.remove('active');
+    });
+}
+
+// Menutup jika klik di luar area chat
+document.addEventListener('click', (e) => {
+    if (aiPopup && !aiPopup.contains(e.target) && !aiBtn.contains(e.target)) {
+        aiPopup.classList.remove('active');
     }
+});
 
-    init();
-</script>
+// --- KONFIGURASI AI (GROQ) ---
+const GROQ_API_KEY = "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";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const chatInput = aiPopup.querySelector('input');
+const chatSendBtn = aiPopup.querySelector('button.text-purple-500');
+const chatBody = aiPopup.querySelector('.flex-1');
+
+function appendMessage(role, text) {
+    const msgDiv = document.createElement('div');
+    
+    // Gunakan inline style atau class yang sudah ada di <style>
+    if (role === 'user') {
+        // Balon User: Rata kanan, warna ungu transparan
+        msgDiv.className = "chat-bubble user";
+    } else {
+        // Balon AI: Rata kiri, warna gelap transparan
+        msgDiv.className = "chat-bubble ai";
+    }
+    
+    msgDiv.innerText = text;
+    chatBody.appendChild(msgDiv);
+    
+    // Scroll otomatis ke bawah
+    chatBody.scrollTo({
+        top: chatBody.scrollHeight,
+        behavior: 'smooth'
+    });
+}
+
+// Fungsi utama memanggil AI
+async function askAI() {
+    const question = chatInput.value.trim();
+    if (!question) return;
+
+    appendMessage('user', question);
+    chatInput.value = "";
+    
+    // Indikator Loading
+    const loadingMsg = document.createElement('div');
+    loadingMsg.className = "text-[10px] text-gray-500 italic flex items-center gap-2";
+    loadingMsg.innerHTML = `<span class="w-1.5 h-1.5 bg-purple-500 rounded-full animate-bounce"></span> Fian sedang berpikir...`;
+    chatBody.appendChild(loadingMsg);
+
+    try {
+        const response = await fetch(GROQ_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${GROQ_API_KEY}`
+            },
+            body: JSON.stringify({
+                model: "llama-3.3-70b-versatile", 
+                messages: [
+                    {
+                       role: "system", 
+                       content: "Anda adalah guru bahasa yang ahli. Jawablah dalam Bahasa Mandarin jangan gunakan bahasa indonesia sama sekali. Jika pengguna bertanya tentang level 1, gunakan kata-kata yang sederhana. Berikan semangat kepada '姐姐' (kakak perempuan) di setiap jawaban Anda."
+                    },
+                    { role: "user", content: question }
+                ],
+                temperature: 0.7
+            })
+        });
+
+        const data = await response.json();
+        chatBody.removeChild(loadingMsg);
+        
+        const aiResponse = data.choices[0].message.content;
+        appendMessage('ai', aiResponse);
+
+    } catch (error) {
+        if (chatBody.contains(loadingMsg)) chatBody.removeChild(loadingMsg);
+        appendMessage('ai', "Maaf, ada gangguan koneksi. Coba lagi nanti.");
+        console.error(error);
+    }
+}
+
+// Event Listener untuk tombol kirim dan tombol Enter
+chatSendBtn.addEventListener('click', askAI);
+chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') askAI();
+});
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+        const navbar = document.getElementById('navbar');
+
+        // Toggle Mobile Menu
+        menuToggle.addEventListener('click', () => {
+            const isActive = mobileMenu.classList.toggle('active');
+            
+            // Ubah Icon saat terbuka (Hamburger ke Close)
+            if (isActive) {
+                menuIcon.classList.replace('ri-menu-4-fill', 'ri-close-line');
+                navbar.style.background = "rgba(10, 10, 10, 0.95)"; // Lebih solid saat menu buka
+            } else {
+                menuIcon.classList.replace('ri-close-line', 'ri-menu-4-fill');
+                navbar.style.background = "rgba(10, 10, 10, 0.75)";
+            }
+        });
+
+        // Close menu saat klik di luar
+        document.addEventListener('click', (e) => {
+            if (!navbar.contains(e.target) && mobileMenu.classList.contains('active')) {
+                mobileMenu.classList.remove('active');
+                menuIcon.classList.replace('ri-close-line', 'ri-menu-4-fill');
+            }
+        });
+
+      window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar'); // Pastikan ID sesuai dengan <header id="navbar">
+    if (nav) {
+        if (window.scrollY > 50) {
+            nav.style.width = '95%';
+            nav.style.top = '12px';
+        } else {
+            nav.style.width = '90%';
+            nav.style.top = '24px';
+        }
+    }
+});
+    </script>
 </body>
 </html>
